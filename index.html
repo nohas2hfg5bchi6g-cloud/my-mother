@@ -1,35 +1,70 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>قلب ينبض</title>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تشريح قلبي</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(circle,#a84a55,#4a1a24);font-family:sans-serif}
-svg{display:block;width:100%;height:100%}
-#h{transform-origin:300px 450px;animation:b 1.2s infinite}
-@keyframes b{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.06)}24%{transform:scale(1.01)}32%{transform:scale(1.04)}}
-button{position:fixed;bottom:6%;left:50%;transform:translateX(-50%);padding:12px 26px;border:0;border-radius:30px;background:#fff;color:#8a1c22;font-size:17px}
-</style></head><body>
-<svg viewBox="0 0 600 800"><g id="h"></g></svg>
-<button id="p">▶ اضغط لتشغيل الأغنية</button>
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif}
+body{background:#2a2622;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));gap:8px}
+#stage{flex:1;min-height:0;width:100%}
+#stage svg{width:100%;height:100%}
+#l{color:#fff;font-size:22px;min-height:1.5em;text-align:center}
+#p{padding:10px 28px;border:0;border-radius:30px;background:#f3f0e8;color:#24206e;font:600 17px system-ui,sans-serif;cursor:pointer}
+#p:focus-visible{outline:3px solid #8f8aff;outline-offset:3px}
+</style>
+</head>
+<body>
+<div id="stage">
+<svg viewBox="0 0 832 1187" role="img" aria-label="رسمة قلب ينبض عليها كلمة أمي">
+<defs>
+<image id="pic" width="832" height="1187" href="heart.png"/>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="832" height="1187">
+<polygon fill="#fff" stroke="#fff" stroke-width="10" filter="url(#soft)" points="205,285 262,268 300,305 312,262 347,255 368,300 398,300 403,250 443,248 452,285 466,256 500,266 478,322 515,385 605,386 612,432 525,448 535,462 630,446 640,495 595,505 655,505 655,552 592,553 592,575 610,640 652,720 648,850 592,903 520,915 430,897 362,862 297,835 297,906 218,906 215,800 183,722 183,600 198,545 148,565 140,525 180,510 160,502 157,458 185,450 168,440 165,392 228,394 232,385 203,300"/>
+</mask>
+</defs>
+<use href="#pic"/>
+<g id="heart"><g mask="url(#m)"><use href="#pic"/></g></g>
+</svg>
+</div>
+<div id="l" aria-live="polite"></div>
+<button id="p">▶ تشغيل الأغنية</button>
 <audio id="a" loop src="song.mp3"></audio>
 <script>
-let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
-const g=document.getElementById('h'),N='http://www.w3.org/2000/svg';
-function el(n,o,p){const e=document.createElementNS(N,n);for(const k in o)e.setAttribute(k,o[k]);p.appendChild(e);return e}
-function part(d,hue,light,i){
- const c=el('clipPath',{id:'c'+i},g);el('path',{d},c);
- const q=el('g',{'clip-path':`url(#c${i})`},g),S=34,P=[];
- for(let y=0;y<24;y++){P[y]=[];for(let x=0;x<18;x++)P[y][x]=[x*S+(r()-.5)*26+(y%2)*17,y*S+(r()-.5)*26]}
- const tri=(...t)=>{const x=(t[0][0]+t[1][0]+t[2][0])/3,y=(t[0][1]+t[1][1]+t[2][1])/3;
-  const L=Math.max(18,Math.min(76,light-(x-270)*.07-(y-380)*.06+(r()-.5)*16));
-  const f=`hsl(${hue+r()*7},78%,${L}%)`;el('polygon',{points:t.join(' '),fill:f,stroke:f},q)};
- for(let y=0;y<23;y++)for(let x=0;x<17;x++){const a=P[y][x],b=P[y][x+1],C=P[y+1][x],D=P[y+1][x+1];tri(a,b,C);tri(b,D,C)}
+const heart=document.getElementById('heart');
+const cx=400, cy=582; // مركز النبض
+
+// النبض: لَب - دَب
+const bump=(t,c,w)=>Math.exp(-(((t-c)/w)**2));
+function beat(ms){
+  const t=(ms/950)%1;
+  const s=1+.035*bump(t,.14,.055)+.022*bump(t,.34,.06);
+  heart.setAttribute('transform',`translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`);
+  requestAnimationFrame(beat);
 }
-part('M235 300L215 140L245 125L262 170L268 105L300 100L308 160L322 120L352 130L345 210Q390 230 385 300Z',4,52,0);
-part('M180 390Q150 260 185 200L235 205Q225 300 270 350Z',355,40,1);
-part('M340 300Q360 230 455 235L465 275Q400 285 400 350Z',2,46,2);
-part('M175 360Q200 285 290 310Q350 270 420 320Q480 370 450 470Q425 580 350 665Q320 690 290 665Q190 590 160 490Q140 410 175 360Z',3,48,3);
-part('M380 330Q455 300 475 370Q480 430 420 440Q375 410 380 330Z',0,37,4);
-for(const d of ['M300 310Q330 400 310 480T345 640','M315 420L385 480L400 545','M310 480L250 535L240 590','M240 330Q215 400 185 440','M325 370L390 390'])
- el('path',{d,fill:'none',stroke:'#5c0d18','stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round'},g);
-const a=document.getElementById('a'),p=document.getElementById('p');
-function t(){if(a.paused){a.play().then(()=>p.textContent='❚❚ إيقاف').catch(()=>p.textContent='ملف song.mp3 غير موجود')}else{a.pause();p.textContent='▶ تشغيل'}}
-document.body.onclick=t;
-</script></body></html>
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(beat);
+
+// الصوت
+const a=document.getElementById('a'),p=document.getElementById('p'),l=document.getElementById('l');
+function toggle(){
+  if(a.paused)a.play().catch(()=>p.textContent='تعذّر تشغيل song.mp3، ضعه بجانب الصفحة');
+  else a.pause();
+}
+document.body.addEventListener('click',toggle);
+a.onplay=()=>p.textContent='❚❚ إيقاف';
+a.onpause=()=>p.textContent='▶ تشغيل الأغنية';
+
+// اكتب كلمات الأغنية هنا: [الثانية, 'السطر']
+const words=[
+  [0,' ياسيدتي ليس هنالك شئ يملئ عيني'],
+  [8,'لا الاضواء ولا الزينات ولا اجراس العيد ولا شجر الميلاد '],
+  [15,'ولا اتذكر الا وجهك انت, لا اتذكر الا صوتك انت']
+];
+a.ontimeupdate=()=>{
+  const w=words.filter(x=>x[0]<=a.currentTime).pop();
+  l.textContent=w?w[1]:'';
+};
+</script>
+</body>
+</html>
